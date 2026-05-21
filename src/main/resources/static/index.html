@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云动场 - 智能场馆预订与运动社交平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .nav-tab {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        .venue-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .venue-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.3s;
+        }
+        .venue-card:hover {
+            transform: translateY(-5px);
+        }
+        .venue-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .venue-card p {
+            color: #666;
+            margin: 5px 0;
+        }
+        .venue-card .price {
+            color: #e74c3c;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .venue-card .score {
+            background: #28a745;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        .type-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .type-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .type-item:hover {
+            transform: scale(1.05);
+        }
+        .type-item.active {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        .post-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .post-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .post-item h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .post-item p {
+            color: #666;
+            margin: 5px 0;
+        }
+        .post-item .likes {
+            color: #e74c3c;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.3s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+        }
+        .user-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .user-info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .login-form {
+            max-width: 400px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>云动场</h1>
+            <p>智能场馆预订与运动社交平台</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('venues')">场馆列表</button>
+            <button class="nav-tab" onclick="showSection('types')">场馆分类</button>
+            <button class="nav-tab" onclick="showSection('posts')">运动动态</button>
+            <button class="nav-tab" onclick="showSection('seckill')">秒杀预约</button>
+            <button class="nav-tab" onclick="showSection('user')">用户中心</button>
+        </div>
+
+        <div class="content">
+            <!-- 场馆列表 -->
+            <div id="venues" class="section active">
+                <h2>场馆列表</h2>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索场馆名称...">
+                    <button class="btn" onclick="searchVenues()">搜索</button>
+                </div>
+                <div id="venueList" class="venue-grid">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+
+            <!-- 场馆分类 -->
+            <div id="types" class="section">
+                <h2>场馆分类</h2>
+                <div id="typeList" class="type-list">
+                    <div class="loading">加载中...</div>
+                </div>
+                <div id="typeVenues" class="venue-grid" style="margin-top: 20px;">
+                </div>
+            </div>
+
+            <!-- 运动动态 -->
+            <div id="posts" class="section">
+                <h2>运动动态</h2>
+                <div id="postList" class="post-list">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+
+            <!-- 秒杀预约 -->
+            <div id="seckill" class="section">
+                <h2>秒杀预约</h2>
+                <p style="color: #666; margin-bottom: 20px;">选择场馆查看可用的秒杀优惠券</p>
+                <div id="seckillList" class="venue-grid">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+
+            <!-- 用户中心 -->
+            <div id="user" class="section">
+                <h2>用户中心</h2>
+                <div id="userInfo" class="user-info">
+                    <h3>登录状态</h3>
+                    <p id="loginStatus">未登录</p>
+                </div>
+                <div class="login-form">
+                    <div class="form-group">
+                        <label>手机号</label>
+                        <input type="text" id="phone" placeholder="请输入手机号" maxlength="11">
+                    </div>
+                    <div class="form-group">
+                        <label>验证码</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="code" placeholder="请输入验证码" maxlength="6">
+                            <button class="btn" onclick="sendCode()" id="sendCodeBtn">发送验证码</button>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="login()" style="width: 100%;">登录</button>
+                    <div id="loginMessage" class="message"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let currentToken = null;
+        let venues = [];
+        let types = [];
+
+        // 页面加载时获取数据
+        document.addEventListener('DOMContentLoaded', function() {
+            loadVenues();
+            loadTypes();
+            loadPosts();
+            loadSeckillVenues();
+        });
+
+        // 显示不同的section
+        function showSection(sectionId) {
+            // 隐藏所有section
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            // 显示选中的section
+            document.getElementById(sectionId).classList.add('active');
+            // 更新导航标签
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // 加载场馆列表
+        async function loadVenues() {
+            try {
+                const response = await fetch('/venue/of/type?typeId=1');
+                const data = await response.json();
+                if (data.success) {
+                    venues = data.data;
+                    renderVenues(venues);
+                }
+            } catch (error) {
+                console.error('加载场馆失败:', error);
+            }
+        }
+
+        // 渲染场馆列表
+        function renderVenues(venueList) {
+            const container = document.getElementById('venueList');
+            if (venueList.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">暂无场馆数据</p>';
+                return;
+            }
+            container.innerHTML = venueList.map(venue => `
+                <div class="venue-card">
+                    <h3>${venue.name}</h3>
+                    <p><strong>地址:</strong> ${venue.address}</p>
+                    <p><strong>营业时间:</strong> ${venue.openHours || '暂无'}</p>
+                    <p class="price">场均消费: ¥${venue.avgPrice}</p>
+                    <p><span class="score">评分: ${venue.score/10}</span></p>
+                    <p><strong>预约数:</strong> ${venue.sold} | <strong>评价数:</strong> ${venue.comments}</p>
+                </div>
+            `).join('');
+        }
+
+        // 搜索场馆
+        function searchVenues() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            if (!keyword) {
+                renderVenues(venues);
+                return;
+            }
+            const filtered = venues.filter(v => v.name.includes(keyword) || v.address.includes(keyword));
+            renderVenues(filtered);
+        }
+
+        // 加载场馆类型
+        async function loadTypes() {
+            try {
+                const response = await fetch('/venue-type/list');
+                const data = await response.json();
+                if (data.success) {
+                    types = data.data;
+                    renderTypes();
+                }
+            } catch (error) {
+                console.error('加载类型失败:', error);
+            }
+        }
+
+        // 渲染场馆类型
+        function renderTypes() {
+            const container = document.getElementById('typeList');
+            container.innerHTML = types.map(type => `
+                <div class="type-item" onclick="loadVenuesByType(${type.id})">
+                    ${type.name}
+                </div>
+            `).join('');
+        }
+
+        // 按类型加载场馆
+        async function loadVenuesByType(typeId) {
+            try {
+                // 更新选中状态
+                document.querySelectorAll('.type-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                event.target.classList.add('active');
+
+                const response = await fetch(`/venue/of/type?typeId=${typeId}`);
+                const data = await response.json();
+                if (data.success) {
+                    const container = document.getElementById('typeVenues');
+                    if (data.data.length === 0) {
+                        container.innerHTML = '<p style="text-align: center; color: #666;">该类型暂无场馆</p>';
+                        return;
+                    }
+                    container.innerHTML = data.data.map(venue => `
+                        <div class="venue-card">
+                            <h3>${venue.name}</h3>
+                            <p><strong>地址:</strong> ${venue.address}</p>
+                            <p class="price">场均消费: ¥${venue.avgPrice}</p>
+                            <p><span class="score">评分: ${venue.score/10}</span></p>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('加载场馆失败:', error);
+            }
+        }
+
+        // 加载运动动态
+        async function loadPosts() {
+            try {
+                const response = await fetch('/sport-post/hot?current=1');
+                const data = await response.json();
+                if (data.success) {
+                    renderPosts(data.data || []);
+                }
+            } catch (error) {
+                console.error('加载动态失败:', error);
+                document.getElementById('postList').innerHTML = '<p style="text-align: center; color: #666;">暂无动态数据</p>';
+            }
+        }
+
+        // 渲染运动动态
+        function renderPosts(posts) {
+            const container = document.getElementById('postList');
+            if (posts.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">暂无运动动态</p>';
+                return;
+            }
+            container.innerHTML = posts.map(post => `
+                <div class="post-item">
+                    <h4>${post.title || '运动动态'}</h4>
+                    <p>${post.content || ''}</p>
+                    <p class="likes">点赞数: ${post.liked || 0}</p>
+                    <p style="font-size: 0.9em; color: #999;">发布时间: ${post.createTime || '未知'}</p>
+                </div>
+            `).join('');
+        }
+
+        // 加载秒杀场馆
+        async function loadSeckillVenues() {
+            try {
+                const response = await fetch('/venue/of/type?typeId=1');
+                const data = await response.json();
+                if (data.success) {
+                    renderSeckillVenues(data.data);
+                }
+            } catch (error) {
+                console.error('加载秒杀场馆失败:', error);
+            }
+        }
+
+        // 渲染秒杀场馆
+        function renderSeckillVenues(venueList) {
+            const container = document.getElementById('seckillList');
+            container.innerHTML = venueList.map(venue => `
+                <div class="venue-card">
+                    <h3>${venue.name}</h3>
+                    <p><strong>地址:</strong> ${venue.address}</p>
+                    <p class="price">场均消费: ¥${venue.avgPrice}</p>
+                    <button class="btn" onclick="alert('请先登录后进行秒杀预约')" style="margin-top: 10px;">秒杀预约</button>
+                </div>
+            `).join('');
+        }
+
+        // 发送验证码
+        async function sendCode() {
+            const phone = document.getElementById('phone').value;
+            if (!phone || phone.length !== 11) {
+                showMessage('请输入正确的11位手机号', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('sendCodeBtn');
+            btn.disabled = true;
+            btn.textContent = '发送中...';
+
+            try {
+                const response = await fetch(`/user/code?phone=${phone}`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('验证码已发送，请查看手机', 'success');
+                    // 倒计时
+                    let count = 60;
+                    const timer = setInterval(() => {
+                        btn.textContent = `${count}秒后重试`;
+                        count--;
+                        if (count < 0) {
+                            clearInterval(timer);
+                            btn.disabled = false;
+                            btn.textContent = '发送验证码';
+                        }
+                    }, 1000);
+                } else {
+                    showMessage(data.errorMsg || '发送失败', 'error');
+                    btn.disabled = false;
+                    btn.textContent = '发送验证码';
+                }
+            } catch (error) {
+                showMessage('网络错误，请重试', 'error');
+                btn.disabled = false;
+                btn.textContent = '发送验证码';
+            }
+        }
+
+        // 登录
+        async function login() {
+            const phone = document.getElementById('phone').value;
+            const code = document.getElementById('code').value;
+
+            if (!phone || phone.length !== 11) {
+                showMessage('请输入正确的11位手机号', 'error');
+                return;
+            }
+            if (!code || code.length !== 6) {
+                showMessage('请输入6位验证码', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/user/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ phone, code })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    currentToken = data.data;
+                    showMessage('登录成功！', 'success');
+                    document.getElementById('loginStatus').innerHTML = `
+                        <strong>已登录</strong><br>
+                        手机号: ${phone}<br>
+                        Token: ${currentToken.substring(0, 20)}...
+                    `;
+                } else {
+                    showMessage(data.errorMsg || '登录失败', 'error');
+                }
+            } catch (error) {
+                showMessage('网络错误，请重试', 'error');
+            }
+        }
+
+        // 显示消息
+        function showMessage(msg, type) {
+            const container = document.getElementById('loginMessage');
+            container.textContent = msg;
+            container.className = `message ${type}`;
+            container.style.display = 'block';
+            setTimeout(() => {
+                container.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
