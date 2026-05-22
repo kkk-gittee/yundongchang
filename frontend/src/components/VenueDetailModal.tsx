@@ -153,7 +153,7 @@ export default function VenueDetailModal({ venue, open, onClose }: VenueDetailMo
       setSelectedSlot(null);
       setSelectedCouponOrderId(null);
       // 刷新时段数据
-      loadSlots();
+      await loadSlots();
     } catch (err: any) {
       setBookResult({ success: false, message: err?.response?.data?.errorMsg || '预约失败，请重试' });
     } finally {

@@ -104,7 +104,7 @@ public class SportPostServiceImpl extends ServiceImpl<SportPostMapper, SportPost
         }
         Long userId = user.getId();
         // 2.判断当前登录用户是否已经点赞
-        String key = "sport_post:liked:" + sportPost.getId();
+        String key = SPORT_POST_LIKED_KEY + sportPost.getId();
         Double score = stringRedisTemplate.opsForZSet().score(key, userId.toString());
         sportPost.setIsLike(score != null);
     }
@@ -316,7 +316,7 @@ public class SportPostServiceImpl extends ServiceImpl<SportPostMapper, SportPost
         Long userId = user.getId();
         // 2. 批量查询点赞状态
         posts.forEach(post -> {
-            String key = "sport_post:liked:" + post.getId();
+            String key = SPORT_POST_LIKED_KEY + post.getId();
             Double score = stringRedisTemplate.opsForZSet().score(key, userId.toString());
             post.setIsLike(score != null);
         });

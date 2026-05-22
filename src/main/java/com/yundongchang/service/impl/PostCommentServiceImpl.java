@@ -115,8 +115,8 @@ public class PostCommentServiceImpl extends ServiceImpl<PostCommentMapper, PostC
             return Result.fail("无权删除");
         }
         removeById(id);
-        // 更新动态的评论数
-        sportPostService.update().setSql("comments = comments - 1").eq("id", comment.getPostId()).update();
+        // 更新动态的评论数（确保不会减为负数）
+        sportPostService.update().setSql("comments = GREATEST(comments - 1, 0)").eq("id", comment.getPostId()).update();
         return Result.ok();
     }
 }

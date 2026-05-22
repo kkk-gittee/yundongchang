@@ -1,5 +1,6 @@
 package com.yundongchang.service.impl;
 
+import static com.yundongchang.utils.RedisConstants.SECKILL_STOCK_KEY;
 import com.yundongchang.entity.CouponOrder;
 import com.yundongchang.entity.SeckillCoupon;
 import com.yundongchang.service.ICouponOrderService;
@@ -93,7 +94,7 @@ public class SeckillOrderProcessorService {
         try {
             SeckillCoupon sc = seckillCouponService.getById(couponId);
             if (sc != null) {
-                String stockKey = "seckill:stock:" + couponId;
+                String stockKey = SECKILL_STOCK_KEY + couponId;
                 // 直接用数据库的库存值覆盖 Redis
                 seckillCouponService.syncStockToRedis(couponId, sc.getStock());
                 log.info("同步库存到 Redis 成功！couponId={}, stock={}", couponId, sc.getStock());

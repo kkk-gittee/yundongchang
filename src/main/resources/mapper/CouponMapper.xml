@@ -5,7 +5,7 @@
     <select id="queryCouponOfVenue" resultType="com.yundongchang.entity.Coupon" parameterType="java.lang.Long">
         SELECT
             c.`id`, c.`venue_id`, c.`title`, c.`sub_title`, c.`rules`, c.`pay_value`,
-            c.`actual_value`, c.`type`, sc.`stock` , sc.begin_time , sc.end_time
+            c.`actual_value`, c.`type`, c.`status`, sc.`stock`, sc.`begin_time`, sc.`end_time`
         FROM t_coupon c
         LEFT JOIN  t_seckill_coupon sc ON c.id = sc.coupon_id
         WHERE c.venue_id = #{venueId} AND c.status = 1

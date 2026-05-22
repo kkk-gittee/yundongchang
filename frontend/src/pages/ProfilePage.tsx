@@ -33,7 +33,10 @@ export default function ProfilePage({ userInfo, onViewUser, refreshKey }: Profil
   const [expandedComment, setExpandedComment] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!userInfo?.id) return;
+    if (!userInfo?.id) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     Promise.all([
       getUserInfo(userInfo.id).catch(() => ({ data: null })),
@@ -51,6 +54,7 @@ export default function ProfilePage({ userInfo, onViewUser, refreshKey }: Profil
       setFollows(followsRes.data || []);
       setSignCount(signRes.data || 0);
       setTodaySigned(todayRes.data || false);
+    }).finally(() => {
       setLoading(false);
     });
   }, [userInfo?.id, refreshKey]);

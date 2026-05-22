@@ -36,9 +36,9 @@ export default function NearbyDiscovery() {
   const nearbyVenues = venues.filter((v) => v.distance != null);
 
   const markers = [
-    { id: 1, top: '30%', left: '45%', icon: PersonStanding, color: 'bg-primary' },
-    { id: 2, top: '55%', left: '25%', icon: Footprints, color: 'bg-orange-500' },
-    { id: 3, top: '75%', left: '70%', icon: Waves, color: 'bg-green-600' },
+    { id: 0, top: '30%', left: '45%', icon: PersonStanding, color: 'bg-blue-600' },
+    { id: 1, top: '55%', left: '25%', icon: Footprints, color: 'bg-orange-500' },
+    { id: 2, top: '75%', left: '70%', icon: Waves, color: 'bg-green-600' },
   ];
 
   const formatScore = (score: number) => (score / 10).toFixed(1);

@@ -9,6 +9,7 @@ import com.yundongchang.entity.Follow;
 import com.yundongchang.mapper.FollowMapper;
 import com.yundongchang.service.IFollowService;
 import com.yundongchang.service.IUserService;
+import static com.yundongchang.utils.RedisConstants.FOLLOW_KEY;
 import com.yundongchang.utils.UserHolder;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -41,7 +42,7 @@ public class FollowServiceImpl extends ServiceImpl<FollowMapper, Follow> impleme
     public Result follow(Long followUserId, Boolean isFollow) {
         // 1.获取登录用户
         Long userId = UserHolder.getUser().getId();
-        String key = "follows:" + userId;
+        String key = FOLLOW_KEY + userId;
         // 1.判断到底是关注还是取关
         if (isFollow) {
             // 2.关注，新增数据
@@ -79,9 +80,9 @@ public class FollowServiceImpl extends ServiceImpl<FollowMapper, Follow> impleme
     public Result followCommons(Long id) {
         // 1.获取当前用户
         Long userId = UserHolder.getUser().getId();
-        String key = "follows:" + userId;
+        String key = FOLLOW_KEY + userId;
         // 2.求交集
-        String key2 = "follows:" + id;
+        String key2 = FOLLOW_KEY + id;
         Set<String> intersect = stringRedisTemplate.opsForSet().intersect(key, key2);
         if (intersect == null || intersect.isEmpty()) {
             // 无交集
@@ -100,7 +101,7 @@ public class FollowServiceImpl extends ServiceImpl<FollowMapper, Follow> impleme
     @Override
     public Result queryMyFollows() {
         Long userId = UserHolder.getUser().getId();
-        String key = "follows:" + userId;
+        String key = FOLLOW_KEY + userId;
         Set<String> followUserIds = stringRedisTemplate.opsForSet().members(key);
         if (followUserIds == null || followUserIds.isEmpty()) {
             return Result.ok(Collections.emptyList());

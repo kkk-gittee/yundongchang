@@ -162,7 +162,7 @@ public class VenueOrderServiceImpl extends ServiceImpl<VenueOrderMapper, VenueOr
                 String.valueOf(capacity)
         );
 
-        if (result == null || result == -1) {
+        if (result == null || result.equals(-1L)) {
             return Result.fail("该时段已满，请选择其他时段");
         }
 
@@ -230,11 +230,20 @@ public class VenueOrderServiceImpl extends ServiceImpl<VenueOrderMapper, VenueOr
                 .set("update_time", LocalDateTime.now())
                 .update();
 
-        // 2. Redis 释放名额
+        // 2. Redis 释放名额（确保不会减为负数）
         String slotKey = VENUE_SLOT_KEY + order.getVenueId() + ":" + order.getBookDate().toString();
-        stringRedisTemplate.opsForHash().increment(slotKey, order.getBookSlot(), -1);
+        Long booked = stringRedisTemplate.opsForHash().increment(slotKey, order.getBookSlot(), -1);
+        if (booked != null && booked < 0) {
+            stringRedisTemplate.opsForHash().increment(slotKey, order.getBookSlot(), 1);
+        }
 
-        // 3. 恢复优惠券状态（如果使用了）
+        // 3. 更新场馆售出数量
+        venueService.update()
+                .setSql("sold = GREATEST(sold - 1, 0)")
+                .eq("id", order.getVenueId())
+                .update();
+
+        // 4. 恢复优惠券状态（如果使用了）
         if (order.getCouponOrderId() != null) {
             couponOrderService.update()
                     .eq("id", order.getCouponOrderId())
