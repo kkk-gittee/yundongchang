@@ -15,16 +15,16 @@ export interface CouponItem {
   endTime: string;
 }
 
-export function getCouponsByVenue(venueId: number) {
-  return api.get<any, { success: boolean; data: CouponItem[] }>(`/coupon/list/${venueId}`);
+export function getCouponsByVenue(venueId: number): Promise<any> {
+  return api.get(`/coupon/list/${venueId}`);
 }
 
-export function seckillOrder(couponId: number) {
-  return api.post<any, { success: boolean; data: number }>(`/coupon-order/seckill/${couponId}`);
+export function seckillOrder(couponId: number): Promise<any> {
+  return api.post(`/coupon-order/seckill/${couponId}`);
 }
 
-export function purchaseCoupon(couponId: number) {
-  return api.post<any, { success: boolean; data: number }>(`/coupon-order/purchase/${couponId}`);
+export function purchaseCoupon(couponId: number): Promise<any> {
+  return api.post(`/coupon-order/purchase/${couponId}`);
 }
 
 export interface OrderItem {
@@ -36,8 +36,6 @@ export interface OrderItem {
   createTime: string;
 }
 
-export function getMyOrders(current = 1) {
-  return api.get<any, { success: boolean; data: OrderItem[] }>('/coupon-order/my', {
-    params: { current },
-  });
+export function getMyOrders(current = 1): Promise<any> {
+  return api.get('/coupon-order/my', { params: { current } });
 }

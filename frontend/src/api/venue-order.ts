@@ -33,10 +33,8 @@ export interface MyCouponOrder {
   status: number;
 }
 
-export function getVenueSlots(venueId: number, date: string) {
-  return api.get<any, { data: VenueSlotsResult }>('/venue-order/slots', {
-    params: { venueId, date },
-  });
+export function getVenueSlots(venueId: number, date: string): Promise<any> {
+  return api.get('/venue-order/slots', { params: { venueId, date } });
 }
 
 export function bookVenueSlot(data: {
@@ -44,22 +42,18 @@ export function bookVenueSlot(data: {
   couponOrderId?: number | null;
   date: string;
   slot: string;
-}) {
-  return api.post<any, { data: number }>('/venue-order/book', data);
+}): Promise<any> {
+  return api.post('/venue-order/book', data);
 }
 
-export function getMyVenueOrders(current: number = 1) {
-  return api.get<any, { data: VenueOrderItem[] }>('/venue-order/my', {
-    params: { current },
-  });
+export function getMyVenueOrders(current: number = 1): Promise<any> {
+  return api.get('/venue-order/my', { params: { current } });
 }
 
-export function cancelVenueOrder(orderId: number) {
-  return api.put<any, { data: null }>(`/venue-order/cancel/${orderId}`);
+export function cancelVenueOrder(orderId: number): Promise<any> {
+  return api.put(`/venue-order/cancel/${orderId}`);
 }
 
-export function getMyCouponsForVenue(venueId: number) {
-  return api.get<any, { data: MyCouponOrder[] }>('/venue-order/my-coupons', {
-    params: { venueId },
-  });
+export function getMyCouponsForVenue(venueId: number): Promise<any> {
+  return api.get('/venue-order/my-coupons', { params: { venueId } });
 }

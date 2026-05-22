@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { cn } from './lib/utils';
 import { TabType } from './types';
-import { isLoggedIn, removeToken, getUser, setUser } from './lib/auth';
+import { isLoggedIn, removeToken, getUser, setUser, type UserInfo } from './lib/auth';
 import { getMe, logout as apiLogout } from './api/user';
 
 // Page Views
@@ -36,8 +36,9 @@ export default function App() {
       getMe()
         .then((res) => {
           if (res.data) {
-            setUser(res.data);
-            setUserInfo(res.data);
+            const user: UserInfo = { id: res.data.id, nickName: res.data.nickName, icon: res.data.icon };
+            setUser(user);
+            setUserInfo(user);
           }
         })
         .catch(() => {

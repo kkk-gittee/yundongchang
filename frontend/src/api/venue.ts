@@ -29,22 +29,18 @@ export interface VenuePageResult {
   total: number;
 }
 
-export function getVenueTypes() {
-  return api.get<any, { success: boolean; data: VenueType[] }>('/venue-type/list');
+export function getVenueTypes(): Promise<any> {
+  return api.get('/venue-type/list');
 }
 
-export function getVenuesByType(typeId: number, current = 1, x?: number, y?: number) {
-  return api.get<any, { success: boolean; data: VenuePageResult }>('/venue/of/type', {
-    params: { typeId, current, x, y },
-  });
+export function getVenuesByType(typeId: number, current = 1, x?: number, y?: number): Promise<any> {
+  return api.get('/venue/of/type', { params: { typeId, current, x, y } });
 }
 
-export function searchVenues(name: string, current = 1) {
-  return api.get<any, { success: boolean; data: VenuePageResult }>('/venue/of/name', {
-    params: { name, current },
-  });
+export function searchVenues(name: string, current = 1): Promise<any> {
+  return api.get('/venue/of/name', { params: { name, current } });
 }
 
-export function getVenueById(id: number) {
-  return api.get<any, { success: boolean; data: VenueItem }>(`/venue/${id}`);
+export function getVenueById(id: number): Promise<any> {
+  return api.get(`/venue/${id}`);
 }

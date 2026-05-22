@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.ConstraintViolation;
 import javax.validation.ConstraintViolationException;
 import java.util.stream.Collectors;
@@ -92,8 +93,8 @@ public class WebExceptionAdvice {
      * 处理运行时异常（兜底）
      */
     @ExceptionHandler(RuntimeException.class)
-    public Result handleRuntimeException(RuntimeException e) {
-        log.error("服务器异常: {}", e.getMessage(), e);
+    public Result handleRuntimeException(RuntimeException e, HttpServletRequest request) {
+        log.error("服务器异常: {} {} {}", request.getMethod(), request.getRequestURI(), e.getMessage(), e);
         return Result.fail("服务器异常，请稍后重试");
     }
 
@@ -101,8 +102,8 @@ public class WebExceptionAdvice {
      * 处理异常（兜底）
      */
     @ExceptionHandler(Exception.class)
-    public Result handleException(Exception e) {
-        log.error("系统异常: {}", e.getMessage(), e);
+    public Result handleException(Exception e, HttpServletRequest request) {
+        log.error("系统异常: {} {} {}", request.getMethod(), request.getRequestURI(), e.getMessage(), e);
         return Result.fail("系统异常，请稍后重试");
     }
 }
